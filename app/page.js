@@ -148,6 +148,7 @@ export default function Home() {
       setName("");
       setCartOpen(false);
       savePush(id, push);
+      api("/functions/v1/notify-ready", { method: "POST", body: { order_id: id, event: "new" } }).catch(() => {});
     } catch {
       setError("ส่งออเดอร์ไม่สำเร็จ ลองอีกครั้ง");
     }

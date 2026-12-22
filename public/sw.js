@@ -1,10 +1,11 @@
 self.addEventListener("push", (event) => {
-  const { title, body } = event.data.json();
+  const { title, body, tag, url } = event.data.json();
   event.waitUntil(Promise.all([
     self.registration.showNotification(title, {
       body,
       icon: "icon-192.png",
-      tag: "order-ready",
+      tag,
+      data: url,
       renotify: true,
       vibrate: [250, 200, 250, 200, 250],
     }),
@@ -15,6 +16,6 @@ self.addEventListener("push", (event) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   event.waitUntil(
-    self.clients.matchAll({ type: "window" }).then((list) => (list[0] ? list[0].focus() : self.clients.openWindow("./"))),
+    self.clients.matchAll({ type: "window" }).then((list) => (list[0] ? list[0].focus() : self.clients.openWindow(event.notification.data || "./"))),
   );
 });

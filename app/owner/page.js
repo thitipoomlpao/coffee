@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api, unlockSound, beepAlert, badge } from "../../lib/db";
+import { api, unlockSound, beepAlert, badge, subscribePush } from "../../lib/db";
 import Settings from "./Settings";
 import InstallButton from "../InstallButton";
 
@@ -75,6 +75,25 @@ export default function Owner() {
     }
   }
 
+  // เปิดเสียงในหน้า และลงทะเบียนเครื่องนี้ให้รับแจ้งเตือนตอนปิดจอ
+  async function enableAlerts() {
+    unlockSound();
+    beepAlert();
+    setSound(true);
+    try {
+      const subscription = await subscribePush();
+      await api("/rest/v1/owner_push?on_conflict=endpoint", {
+        method: "POST",
+        body: { endpoint: subscription.endpoint, subscription },
+        token: session.access_token,
+        headers: { Prefer: "resolution=ignore-duplicates" },
+      });
+      alert("เครื่องนี้จะได้รับแจ้งเตือนเมื่อมีออเดอร์ใหม่");
+    } catch (e) {
+      alert(`เปิดแจ้งเตือนไม่สำเร็จ: ${e.message}`);
+    }
+  }
+
   async function setStatus(id, status) {
     unlockSound();
     try {
@@ -96,7 +115,7 @@ export default function Owner() {
           <div>
             <div className="top">
               <strong>☕ VAN COFFEE LPAO</strong>
-              <button className="chip" onClick={() => { unlockSound(); beepAlert(); setSound(true); }}>{sound ? "🔔 เสียงเปิดแล้ว" : "🔕 เปิดเสียง"}</button>
+              <button className="chip" onClick={enableAlerts}>{sound ? "🔔 เปิดแล้ว" : "🔕 เปิดแจ้งเตือน"}</button>
               <button className="chip" onClick={() => save(null)}>ออก</button>
               <InstallButton className="chip" />
             </div>
