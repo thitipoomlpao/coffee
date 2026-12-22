@@ -56,3 +56,6 @@
   header { position:relative; }
   header h1 { padding-right:52px; }
   .install { position:absolute; top:22px; right:16px; width:42px; height:42px; border-radius:50%; border:0; background:var(--brand); color:#fff; font:700 1.7rem/1 system-ui,sans-serif; cursor:pointer; }
+  .note { display:block; margin-bottom:14px; font-weight:700; }
+  .note input[type=text] { margin:6px 0 2px; font-weight:400; }
+  .note small { display:block; text-align:right; color:var(--muted); font-weight:400; }

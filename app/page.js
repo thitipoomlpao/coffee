@@ -34,6 +34,7 @@ function Choices({ legend, values, value, onChange }) {
 export default function Home() {
   const [shop, setShop] = useState(DEFAULTS);
   const [roast, setRoast] = useState("");
+  const [note, setNote] = useState("");
   const [selected, setSelected] = useState(null);
   const [temp, setTemp] = useState("เย็น");
   const [sweet, setSweet] = useState("100%");
@@ -93,13 +94,14 @@ export default function Home() {
 
   function choose(item) {
     setSelected(item);
+    setNote("");
     setTemp(item.ice != null ? "เย็น" : "ร้อน");
     setSweet(shop.sweets.includes("100%") ? "100%" : shop.sweets[0]);
     setRoast(!item.roast ? "" : shop.roasts.includes("คั่วกลาง") ? "คั่วกลาง" : shop.roasts[0] || "");
   }
 
   function add() {
-    const detail = [temp, roast, `หวาน ${sweet}`].filter(Boolean).join(" · ");
+    const detail = [temp, roast, `หวาน ${sweet}`, note.trim()].filter(Boolean).join(" · ");
     const key = `${selected.name}|${detail}`;
     setCart((c) =>
       c.some((l) => l.key === key)
@@ -182,6 +184,11 @@ export default function Home() {
         <Choices legend="แบบ" values={temps} value={temp} onChange={setTemp} />
         {selected?.roast && shop.roasts.length > 0 && <Choices legend="ระดับคั่ว" values={shop.roasts} value={roast} onChange={setRoast} />}
         <Choices legend="ความหวาน" values={shop.sweets} value={sweet} onChange={setSweet} />
+        <label className="note">
+          คอมเมนต์
+          <input type="text" value={note} maxLength={30} placeholder="เช่น แยกน้ำแข็ง" onChange={(e) => setNote(e.target.value)} />
+          <small>{note.length}/30</small>
+        </label>
         <button id="addBtn" className="primary" onClick={add}>ใส่ตะกร้า · {price} ฿</button>
         <button className="link" onClick={() => setSelected(null)}>ยกเลิก</button>
       </Modal>
