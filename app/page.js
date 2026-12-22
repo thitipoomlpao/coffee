@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { DEFAULTS, loadSettings } from "./menu";
 import { api, unlockSound, beepTwice, badge } from "../lib/db";
 
-const TEMPS = ["ร้อน", "เย็น"];
 
 function Modal({ open, onClose, children }) {
   const ref = useRef(null);
@@ -87,11 +86,13 @@ export default function Home() {
 
   const count = cart.reduce((s, l) => s + l.qty, 0);
   const total = cart.reduce((s, l) => s + l.price * l.qty, 0);
-  const price = selected ? selected.price + (temp === "เย็น" ? shop.icedExtra : 0) : 0;
+  const price = selected ? (temp === "เย็น" ? selected.ice : selected.hot) : 0;
+  // ช่องราคาที่เว้นว่างไว้ = ไม่ขายแบบนั้น
+  const temps = [selected?.hot != null && "ร้อน", selected?.ice != null && "เย็น"].filter(Boolean);
 
   function choose(item) {
     setSelected(item);
-    setTemp("เย็น");
+    setTemp(item.ice != null ? "เย็น" : "ร้อน");
     setSweet(shop.sweets.includes("100%") ? "100%" : shop.sweets[0]);
     setRoast(!item.roast ? "" : shop.roasts.includes("คั่วกลาง") ? "คั่วกลาง" : shop.roasts[0] || "");
   }
@@ -162,7 +163,7 @@ export default function Home() {
             <button key={m.name} className="item" onClick={() => choose(m)}>
               <span className="icon">{m.icon}</span>
               <span>{m.name}</span>
-              <span className="price">{m.price} ฿</span>
+              <span className="price">{[m.hot != null && `ร้อน ${m.hot}`, m.ice != null && `เย็น ${m.ice}`].filter(Boolean).join(" · ")} ฿</span>
             </button>
           ))}
         </div>
@@ -176,7 +177,7 @@ export default function Home() {
 
       <Modal open={!!selected} onClose={() => setSelected(null)}>
         <h2>{selected?.name}</h2>
-        <Choices legend="แบบ" values={TEMPS} value={temp} onChange={setTemp} />
+        <Choices legend="แบบ" values={temps} value={temp} onChange={setTemp} />
         {selected?.roast && shop.roasts.length > 0 && <Choices legend="ระดับคั่ว" values={shop.roasts} value={roast} onChange={setRoast} />}
         <Choices legend="ความหวาน" values={shop.sweets} value={sweet} onChange={setSweet} />
         <button id="addBtn" className="primary" onClick={add}>ใส่ตะกร้า · {price} ฿</button>
