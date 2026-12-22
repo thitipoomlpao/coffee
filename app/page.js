@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { DEFAULTS, loadSettings } from "./menu";
+import InstallButton from "./InstallButton";
 import { api, unlockSound, beepTwice, badge } from "../lib/db";
 
 
@@ -142,6 +143,7 @@ export default function Home() {
       <header>
         <h1>☕ VAN COFFEE LPAO</h1>
         <p>แตะเมนูที่ต้องการ แล้วกดดูตะกร้า</p>
+        <InstallButton />
       </header>
 
       <main>
