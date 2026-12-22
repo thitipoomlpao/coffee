@@ -135,7 +135,7 @@ export default function Home() {
   return (
     <>
       <header>
-        <h1>☕ สั่งกาแฟ</h1>
+        <h1>☕ VAN COFFEE LPAO</h1>
         <p>แตะเมนูที่ต้องการ แล้วกดดูตะกร้า</p>
       </header>
 

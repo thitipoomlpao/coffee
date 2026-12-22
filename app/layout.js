@@ -4,10 +4,10 @@ import "./globals.css";
 const base = process.env.BASE_PATH || "";
 
 export const metadata = {
-  title: "สั่งกาแฟ",
+  title: "VAN COFFEE LPAO",
   manifest: `${base}/manifest.webmanifest`,
   icons: { apple: `${base}/apple-icon.png` },
-  appleWebApp: { capable: true, title: "สั่งกาแฟ" },
+  appleWebApp: { capable: true, title: "VAN COFFEE LPAO" },
 };
 
 export const viewport = { themeColor: "#7b4a2d" };
