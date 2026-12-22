@@ -6,7 +6,7 @@ const base = process.env.BASE_PATH || "";
 export const metadata = {
   title: "VAN COFFEE LPAO",
   manifest: `${base}/manifest.webmanifest`,
-  icons: { apple: `${base}/apple-icon.png` },
+  icons: { icon: `${base}/icon-192.png`, apple: `${base}/apple-icon.png` },
   appleWebApp: { capable: true, title: "VAN COFFEE LPAO" },
 };
 
