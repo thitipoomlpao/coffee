@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULTS, loadSettings } from "./menu";
 import InstallButton from "./InstallButton";
-import { api, unlockSound, beepTwice, badge } from "../lib/db";
+import { api, unlockSound, beepAlert, badge } from "../lib/db";
 
 
 function Modal({ open, onClose, children }) {
@@ -73,7 +73,7 @@ export default function Home() {
         try {
           const status = await api("/rest/v1/rpc/order_status", { method: "POST", body: { p_id: id } });
           if (status === "new") continue;
-          if (status === "done") beepTwice();
+          if (status === "done") beepAlert();
           update((list) => list.map((o) => (o.id === id ? { ...o, status: status || "closed" } : o)));
         } catch {}
       }

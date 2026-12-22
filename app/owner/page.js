@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api, unlockSound, beepTwice, badge } from "../../lib/db";
+import { api, unlockSound, beepAlert, badge } from "../../lib/db";
 import Settings from "./Settings";
 
 // จำการเข้าสู่ระบบไว้ 5 วันนับจากวันที่ล็อกอิน
@@ -43,7 +43,7 @@ export default function Owner() {
     try {
       const list = await api("/rest/v1/orders?status=neq.closed&order=no.asc", { token: session.access_token });
       const fresh = list.filter((o) => o.status === "new");
-      if (seen.current && fresh.some((o) => !seen.current.has(o.id))) beepTwice();
+      if (seen.current && fresh.some((o) => !seen.current.has(o.id))) beepAlert();
       seen.current = new Set(list.map((o) => o.id));
       badge(fresh.length);
       setOrders(list);
@@ -91,7 +91,7 @@ export default function Owner() {
           <div>
             <div className="top">
               <strong>☕ VAN COFFEE LPAO</strong>
-              <button className="chip" onClick={() => { unlockSound(); beepTwice(); setSound(true); }}>{sound ? "🔔 เสียงเปิดแล้ว" : "🔕 เปิดเสียง"}</button>
+              <button className="chip" onClick={() => { unlockSound(); beepAlert(); setSound(true); }}>{sound ? "🔔 เสียงเปิดแล้ว" : "🔕 เปิดเสียง"}</button>
               <button className="chip" onClick={() => save(null)}>ออก</button>
             </div>
             <div className="tabs">
