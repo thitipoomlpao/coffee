@@ -55,6 +55,18 @@ export default function Home() {
   // เก็บออเดอร์ของเครื่องนี้ไว้ เปิดแอปใหม่ก็ยังตามสถานะได้
   useEffect(() => setOrders(JSON.parse(localStorage.getItem("orders")) || []), []);
 
+  // ลงทะเบียนรับแจ้งเตือนของออเดอร์นี้ แล้วบอกผลบนการ์ด
+  async function savePush(id, subscribing) {
+    let result = "ok";
+    try {
+      const sub = await subscribing;
+      await api("/rest/v1/rpc/save_push", { method: "POST", body: { p_id: id, p_sub: sub } });
+    } catch (e) {
+      result = e.message;
+    }
+    update((list) => list.map((o) => (o.id === id ? { ...o, push: result } : o)));
+  }
+
   function update(change) {
     setOrders((list) => {
       const next = change(list);
@@ -124,7 +136,8 @@ export default function Home() {
     if (sending) return;
     unlockSound();
     // ขออนุญาตแจ้งเตือนตอนกดปุ่ม (iPhone บังคับ) ถ้าไม่ได้ก็ยังสั่งได้ตามปกติ
-    const push = subscribePush().catch(() => null);
+    const push = subscribePush();
+    push.catch(() => {});
     setSending(true);
     setError("");
     try {
@@ -134,9 +147,7 @@ export default function Home() {
       setCart([]);
       setName("");
       setCartOpen(false);
-      push
-        .then((sub) => sub && api("/rest/v1/rpc/save_push", { method: "POST", body: { p_id: id, p_sub: sub } }))
-        .catch(() => {});
+      savePush(id, push);
     } catch {
       setError("ส่งออเดอร์ไม่สำเร็จ ลองอีกครั้ง");
     }
@@ -161,7 +172,15 @@ export default function Home() {
                 <button className="link" onClick={() => update((list) => list.filter((x) => x.id !== o.id))}>รับแล้ว</button>
               </>
             ) : (
-              <span>กำลังทำ… รอแจ้งเตือน หรือเปิดหน้านี้ค้างไว้</span>
+              <>
+                <span>กำลังทำ… {o.push === "ok" ? "🔔 จะแจ้งเตือนเมื่อเสร็จ ปิดจอได้" : "เปิดหน้านี้ค้างไว้เพื่อรอเสียงเรียก"}</span>
+                {o.push !== "ok" && (
+                  <>
+                    {o.push && <small role="alert">{o.push}</small>}
+                    <button className="link" onClick={() => savePush(o.id, subscribePush())}>🔔 เปิดแจ้งเตือน</button>
+                  </>
+                )}
+              </>
             )}
           </div>
         ))}
