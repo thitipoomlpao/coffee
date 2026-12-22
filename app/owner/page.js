@@ -4,11 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { api, unlockSound, beepTwice, badge } from "../../lib/db";
 import Settings from "./Settings";
 
+// จำการเข้าสู่ระบบไว้ 5 วันนับจากวันที่ล็อกอิน
+const REMEMBER = 5 * 24 * 60 * 60 * 1000;
+
 export default function Owner() {
   const [session, setSession] = useState(null);
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
+  const [sound, setSound] = useState(false);
+  const pending = orders.filter((o) => o.status === "new").length;
   const seen = useRef(null);
 
   function save(s) {
@@ -17,17 +22,24 @@ export default function Owner() {
     setSession(s);
   }
 
-  useEffect(() => setSession(JSON.parse(localStorage.getItem("owner"))), []);
+  useEffect(() => {
+    const s = JSON.parse(localStorage.getItem("owner"));
+    if (!s) return;
+    if (Date.now() > s.until) return save(null);
+    save({ ...s, until: s.until || Date.now() + REMEMBER });
+  }, []);
 
   async function renew() {
     try {
-      save(await api("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: session.refresh_token } }));
+      const next = await api("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: { refresh_token: session.refresh_token } });
+      save({ ...next, until: session.until });
     } catch (e) {
       if (e.status === 400 || e.status === 401) save(null);
     }
   }
 
   async function load() {
+    if (Date.now() > session.until) return save(null);
     try {
       const list = await api("/rest/v1/orders?status=neq.closed&order=no.asc", { token: session.access_token });
       const fresh = list.filter((o) => o.status === "new");
@@ -54,7 +66,8 @@ export default function Owner() {
     unlockSound();
     const { email, password } = Object.fromEntries(new FormData(e.target));
     try {
-      save(await api("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } }));
+      const next = await api("/auth/v1/token?grant_type=password", { method: "POST", body: { email, password } });
+      save({ ...next, until: Date.now() + REMEMBER });
       setError("");
     } catch {
       setError("เข้าสู่ระบบไม่สำเร็จ");
@@ -72,8 +85,26 @@ export default function Owner() {
   }
 
   return (
-    <main>
-      <h1>ออเดอร์ของร้าน</h1>
+    <>
+      {session && (
+        <nav className="navbar">
+          <div>
+            <div className="top">
+              <strong>☕ VAN COFFEE LPAO</strong>
+              <button className="chip" onClick={() => { unlockSound(); beepTwice(); setSound(true); }}>{sound ? "🔔 เสียงเปิดแล้ว" : "🔕 เปิดเสียง"}</button>
+              <button className="chip" onClick={() => save(null)}>ออก</button>
+            </div>
+            <div className="tabs">
+              <button aria-current={!editing || undefined} onClick={() => setEditing(false)}>
+                ออเดอร์{pending > 0 && <span className="count">{pending}</span>}
+              </button>
+              <button aria-current={editing || undefined} onClick={() => setEditing(true)}>ตั้งค่าเมนู</button>
+            </div>
+          </div>
+        </nav>
+      )}
+      <main>
+      {!session && <h1>ออเดอร์ของร้าน</h1>}
       {error && <p role="alert">{error}</p>}
       {!session ? (
         <form onSubmit={login}>
@@ -82,14 +113,9 @@ export default function Owner() {
           <button className="primary">เข้าสู่ระบบ</button>
         </form>
       ) : editing ? (
-        <>
-          <button className="link" onClick={() => setEditing(false)}>← กลับไปหน้าออเดอร์</button>
-          <Settings token={session.access_token} />
-        </>
+        <Settings token={session.access_token} />
       ) : (
         <>
-          <button className="link" onClick={() => setEditing(true)}>⚙️ ตั้งค่าเมนูและราคา</button>
-          <button className="link" onClick={unlockSound}>เปิดเสียงแจ้งออเดอร์ใหม่</button>
           {!orders.length && <p>ยังไม่มีออเดอร์</p>}
           {orders.map((o) => (
             <div key={o.id} className="row">
@@ -104,9 +130,9 @@ export default function Owner() {
               )}
             </div>
           ))}
-          <button className="link" onClick={() => save(null)}>ออกจากระบบ</button>
         </>
       )}
-    </main>
+      </main>
+    </>
   );
 }

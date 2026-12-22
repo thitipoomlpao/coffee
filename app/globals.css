@@ -44,3 +44,12 @@
   .edit .link { width:auto; margin:0; }
   input[type=number] { width:100%; padding:12px; margin:12px 0; border:1px solid var(--line); border-radius:10px; font:inherit; }
   form > label { display:block; margin-top:8px; }
+  .navbar { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); }
+  .navbar > div { max-width:720px; margin:0 auto; padding:10px 16px 0; }
+  .navbar .top { display:flex; align-items:center; gap:8px; padding:0; }
+  .navbar strong { flex:1; font-size:1.1rem; }
+  .chip { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px; padding:6px 12px; font:inherit; font-size:.9rem; cursor:pointer; }
+  .tabs { display:flex; margin-top:6px; }
+  .tabs button { flex:1; padding:10px; border:0; border-bottom:3px solid transparent; background:none; color:var(--muted); font:inherit; font-weight:700; cursor:pointer; }
+  .tabs button[aria-current] { color:var(--brand); border-bottom-color:var(--brand); }
+  .count { display:inline-block; min-width:22px; margin-left:6px; border-radius:999px; background:var(--brand); color:#fff; font-size:.8rem; }
