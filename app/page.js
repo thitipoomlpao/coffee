@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { MENU, ICED_EXTRA } from "./menu";
 
 const TEMPS = ["ร้อน", "เย็น"];
-const SWEETS = ["ไม่หวาน", "หวานน้อย", "หวานปกติ"];
+const SWEETS = ["125%", "100%", "75%", "50%", "25%"];
 
 function Modal({ open, onClose, children }) {
   const ref = useRef(null);
@@ -34,7 +34,7 @@ function Choices({ legend, values, value, onChange }) {
 export default function Home() {
   const [selected, setSelected] = useState(null);
   const [temp, setTemp] = useState("เย็น");
-  const [sweet, setSweet] = useState("หวานปกติ");
+  const [sweet, setSweet] = useState("100%");
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [name, setName] = useState("");
@@ -47,11 +47,11 @@ export default function Home() {
   function choose(item) {
     setSelected(item);
     setTemp("เย็น");
-    setSweet("หวานปกติ");
+    setSweet("100%");
   }
 
   function add() {
-    const detail = `${temp} · ${sweet}`;
+    const detail = `${temp} · หวาน ${sweet}`;
     const key = `${selected.name}|${detail}`;
     setCart((c) =>
       c.some((l) => l.key === key)
