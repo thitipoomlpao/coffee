@@ -79,6 +79,10 @@ export default function Owner() {
     try {
       await api(`/rest/v1/orders?id=eq.${id}`, { method: "PATCH", body: { status }, token: session.access_token });
       load();
+      if (status === "done") {
+        api("/functions/v1/notify-ready", { method: "POST", body: { order_id: id }, token: session.access_token })
+          .catch(() => alert("บันทึกแล้ว แต่ส่งแจ้งเตือนหาลูกค้าไม่สำเร็จ"));
+      }
     } catch {
       setError("บันทึกไม่สำเร็จ ลองกดอีกครั้ง");
     }

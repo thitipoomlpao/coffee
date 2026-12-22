@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULTS, loadSettings } from "./menu";
 import InstallButton from "./InstallButton";
-import { api, unlockSound, beepAlert, badge } from "../lib/db";
+import { api, unlockSound, beepAlert, badge, subscribePush } from "../lib/db";
 
 
 function Modal({ open, onClose, children }) {
@@ -123,8 +123,8 @@ export default function Home() {
     e.preventDefault();
     if (sending) return;
     unlockSound();
-    // iPhone ต้องอนุญาตแจ้งเตือนก่อน ถึงจะแสดง badge บนไอคอนได้
-    window.Notification?.requestPermission();
+    // ขออนุญาตแจ้งเตือนตอนกดปุ่ม (iPhone บังคับ) ถ้าไม่ได้ก็ยังสั่งได้ตามปกติ
+    const push = subscribePush().catch(() => null);
     setSending(true);
     setError("");
     try {
@@ -134,6 +134,9 @@ export default function Home() {
       setCart([]);
       setName("");
       setCartOpen(false);
+      push
+        .then((sub) => sub && api("/rest/v1/rpc/save_push", { method: "POST", body: { p_id: id, p_sub: sub } }))
+        .catch(() => {});
     } catch {
       setError("ส่งออเดอร์ไม่สำเร็จ ลองอีกครั้ง");
     }
@@ -158,7 +161,7 @@ export default function Home() {
                 <button className="link" onClick={() => update((list) => list.filter((x) => x.id !== o.id))}>รับแล้ว</button>
               </>
             ) : (
-              <span>กำลังทำ… เปิดหน้านี้ค้างไว้เพื่อรอเสียงเรียก</span>
+              <span>กำลังทำ… รอแจ้งเตือน หรือเปิดหน้านี้ค้างไว้</span>
             )}
           </div>
         ))}
