@@ -40,7 +40,7 @@ export default function InstallButton() {
   if (!show) return null;
   return (
     <>
-      <button className="chip" onClick={install}>📲 เพิ่มลงหน้าจอหลัก</button>
+      <button className="install" aria-label="เพิ่มลงหน้าจอหลัก" title="เพิ่มลงหน้าจอหลัก" onClick={install}>+</button>
       {help && <p role="status">{help} (ถ้าเปิดจาก LINE หรือ Facebook ให้เปิดใน Safari หรือ Chrome ก่อน)</p>}
     </>
   );
