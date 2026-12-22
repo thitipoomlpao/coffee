@@ -36,3 +36,11 @@
   .status.done { border:2px solid var(--brand); }
   .primary.small { width:auto; margin:0; padding:10px 14px; }
   input[type=password] { width:100%; padding:12px; margin:0 0 12px; border:1px solid var(--line); border-radius:10px; font:inherit; }
+  .edit { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  .edit input[type=text], .edit input[type=number] { margin:0; }
+  .edit .icon-input { width:56px; text-align:center; }
+  .edit .name-input { flex:1; width:120px; }
+  .edit input[type=number] { width:90px; }
+  .edit .link { width:auto; margin:0; }
+  input[type=number] { width:100%; padding:12px; margin:12px 0; border:1px solid var(--line); border-radius:10px; font:inherit; }
+  form > label { display:block; margin-top:8px; }

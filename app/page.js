@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MENU, ICED_EXTRA } from "./menu";
+import { DEFAULTS, loadSettings } from "./menu";
 import { api, unlockSound, beepTwice, badge } from "../lib/db";
 
 const TEMPS = ["ร้อน", "เย็น"];
-const SWEETS = ["125%", "100%", "75%", "50%", "25%"];
 
 function Modal({ open, onClose, children }) {
   const ref = useRef(null);
@@ -33,6 +32,8 @@ function Choices({ legend, values, value, onChange }) {
 }
 
 export default function Home() {
+  const [shop, setShop] = useState(DEFAULTS);
+  const [roast, setRoast] = useState("");
   const [selected, setSelected] = useState(null);
   const [temp, setTemp] = useState("เย็น");
   const [sweet, setSweet] = useState("100%");
@@ -44,6 +45,8 @@ export default function Home() {
   const [error, setError] = useState("");
   const ready = orders.filter((o) => o.status === "done");
   const waiting = orders.filter((o) => o.status === "new").map((o) => o.id).join();
+
+  useEffect(() => void loadSettings().then(setShop).catch(() => {}), []);
 
   // เปิดแอปใหม่ เสียงจะใช้ได้หลังแตะจอครั้งแรก
   useEffect(() => document.addEventListener("pointerdown", unlockSound, { once: true }), []);
@@ -84,16 +87,17 @@ export default function Home() {
 
   const count = cart.reduce((s, l) => s + l.qty, 0);
   const total = cart.reduce((s, l) => s + l.price * l.qty, 0);
-  const price = selected ? selected.price + (temp === "เย็น" ? ICED_EXTRA : 0) : 0;
+  const price = selected ? selected.price + (temp === "เย็น" ? shop.icedExtra : 0) : 0;
 
   function choose(item) {
     setSelected(item);
     setTemp("เย็น");
-    setSweet("100%");
+    setSweet(shop.sweets.includes("100%") ? "100%" : shop.sweets[0]);
+    setRoast(!item.roast ? "" : shop.roasts.includes("คั่วกลาง") ? "คั่วกลาง" : shop.roasts[0] || "");
   }
 
   function add() {
-    const detail = `${temp} · หวาน ${sweet}`;
+    const detail = [temp, roast, `หวาน ${sweet}`].filter(Boolean).join(" · ");
     const key = `${selected.name}|${detail}`;
     setCart((c) =>
       c.some((l) => l.key === key)
@@ -154,7 +158,7 @@ export default function Home() {
           </div>
         ))}
         <div className="menu">
-          {MENU.map((m) => (
+          {shop.menu.map((m) => (
             <button key={m.name} className="item" onClick={() => choose(m)}>
               <span className="icon">{m.icon}</span>
               <span>{m.name}</span>
@@ -173,7 +177,8 @@ export default function Home() {
       <Modal open={!!selected} onClose={() => setSelected(null)}>
         <h2>{selected?.name}</h2>
         <Choices legend="แบบ" values={TEMPS} value={temp} onChange={setTemp} />
-        <Choices legend="ความหวาน" values={SWEETS} value={sweet} onChange={setSweet} />
+        {selected?.roast && shop.roasts.length > 0 && <Choices legend="ระดับคั่ว" values={shop.roasts} value={roast} onChange={setRoast} />}
+        <Choices legend="ความหวาน" values={shop.sweets} value={sweet} onChange={setSweet} />
         <button id="addBtn" className="primary" onClick={add}>ใส่ตะกร้า · {price} ฿</button>
         <button className="link" onClick={() => setSelected(null)}>ยกเลิก</button>
       </Modal>

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, unlockSound, beepTwice, badge } from "../../lib/db";
+import Settings from "./Settings";
 
 export default function Owner() {
   const [session, setSession] = useState(null);
   const [orders, setOrders] = useState([]);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
   const seen = useRef(null);
 
   function save(s) {
@@ -79,8 +81,14 @@ export default function Owner() {
           <input type="password" name="password" autoComplete="current-password" placeholder="รหัสผ่าน" required />
           <button className="primary">เข้าสู่ระบบ</button>
         </form>
+      ) : editing ? (
+        <>
+          <button className="link" onClick={() => setEditing(false)}>← กลับไปหน้าออเดอร์</button>
+          <Settings token={session.access_token} />
+        </>
       ) : (
         <>
+          <button className="link" onClick={() => setEditing(true)}>⚙️ ตั้งค่าเมนูและราคา</button>
           <button className="link" onClick={unlockSound}>เปิดเสียงแจ้งออเดอร์ใหม่</button>
           {!orders.length && <p>ยังไม่มีออเดอร์</p>}
           {orders.map((o) => (
