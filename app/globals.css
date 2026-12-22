@@ -31,3 +31,8 @@
   .row small { display:block; color:var(--muted); }
   .qty { width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:var(--card); font-size:1.1rem; cursor:pointer; }
   input[type=text] { width:100%; padding:12px; margin:12px 0; border:1px solid var(--line); border-radius:10px; font:inherit; }
+  .status { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px; }
+  .status b, .status span { display:block; }
+  .status.done { border:2px solid var(--brand); }
+  .primary.small { width:auto; margin:0; padding:10px 14px; }
+  input[type=password] { width:100%; padding:12px; margin:0 0 12px; border:1px solid var(--line); border-radius:10px; font:inherit; }

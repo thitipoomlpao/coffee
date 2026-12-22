@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { MENU, ICED_EXTRA } from "./menu";
+import { api, unlockSound, beepTwice, badge } from "../lib/db";
 
 const TEMPS = ["ร้อน", "เย็น"];
 const SWEETS = ["125%", "100%", "75%", "50%", "25%"];
@@ -38,7 +39,48 @@ export default function Home() {
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [name, setName] = useState("");
-  const [done, setDone] = useState(null);
+  const [orders, setOrders] = useState([]);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const ready = orders.filter((o) => o.status === "done");
+  const waiting = orders.filter((o) => o.status === "new").map((o) => o.id).join();
+
+  // เปิดแอปใหม่ เสียงจะใช้ได้หลังแตะจอครั้งแรก
+  useEffect(() => document.addEventListener("pointerdown", unlockSound, { once: true }), []);
+
+  // เก็บออเดอร์ของเครื่องนี้ไว้ เปิดแอปใหม่ก็ยังตามสถานะได้
+  useEffect(() => setOrders(JSON.parse(localStorage.getItem("orders")) || []), []);
+
+  function update(change) {
+    setOrders((list) => {
+      const next = change(list);
+      localStorage.setItem("orders", JSON.stringify(next));
+      return next;
+    });
+  }
+
+  useEffect(() => {
+    if (!waiting) return;
+    let busy = false;
+    async function check() {
+      if (busy) return;
+      busy = true;
+      for (const id of waiting.split(",")) {
+        try {
+          const status = await api("/rest/v1/rpc/order_status", { method: "POST", body: { p_id: id } });
+          if (status === "new") continue;
+          if (status === "done") beepTwice();
+          update((list) => list.map((o) => (o.id === id ? { ...o, status: status || "closed" } : o)));
+        } catch {}
+      }
+      busy = false;
+    }
+    check();
+    const timer = setInterval(check, 5000);
+    return () => clearInterval(timer);
+  }, [waiting]);
+
+  useEffect(() => badge(ready.length), [ready.length]);
 
   const count = cart.reduce((s, l) => s + l.qty, 0);
   const total = cart.reduce((s, l) => s + l.price * l.qty, 0);
@@ -69,12 +111,25 @@ export default function Home() {
     if (!next.length) setCartOpen(false);
   }
 
-  function order(e) {
+  async function order(e) {
     e.preventDefault();
-    setDone(`คุณ${name.trim()} ยอดรวม ${total} บาท`);
-    setCart([]);
-    setName("");
-    setCartOpen(false);
+    if (sending) return;
+    unlockSound();
+    // iPhone ต้องอนุญาตแจ้งเตือนก่อน ถึงจะแสดง badge บนไอคอนได้
+    window.Notification?.requestPermission();
+    setSending(true);
+    setError("");
+    try {
+      const items = cart.map(({ name, detail, price, qty }) => ({ name, detail, price, qty }));
+      const { id, no } = await api("/rest/v1/rpc/place_order", { method: "POST", body: { p_name: name.trim(), p_items: items, p_total: total } });
+      update((list) => [...list.filter((o) => o.status !== "closed"), { id, no, total, status: "new" }]);
+      setCart([]);
+      setName("");
+      setCartOpen(false);
+    } catch {
+      setError("ส่งออเดอร์ไม่สำเร็จ ลองอีกครั้ง");
+    }
+    setSending(false);
   }
 
   return (
@@ -85,6 +140,19 @@ export default function Home() {
       </header>
 
       <main>
+        {orders.filter((o) => o.status !== "closed").map((o) => (
+          <div key={o.id} className={o.status === "done" ? "status done" : "status"} role="status">
+            <b>ออเดอร์ #{o.no} · {o.total} ฿</b>
+            {o.status === "done" ? (
+              <>
+                <span>✅ เสร็จแล้ว มารับได้เลย</span>
+                <button className="link" onClick={() => update((list) => list.filter((x) => x.id !== o.id))}>รับแล้ว</button>
+              </>
+            ) : (
+              <span>กำลังทำ… เปิดหน้านี้ค้างไว้เพื่อรอเสียงเรียก</span>
+            )}
+          </div>
+        ))}
         <div className="menu">
           {MENU.map((m) => (
             <button key={m.name} className="item" onClick={() => choose(m)}>
@@ -122,16 +190,10 @@ export default function Home() {
         ))}
         <form onSubmit={order}>
           <input type="text" id="name" placeholder="ชื่อของคุณ" aria-label="ชื่อของคุณ" required pattern=".*\S.*" maxLength={40} value={name} onChange={(e) => setName(e.target.value)} />
-          <button id="confirm" className="primary">ยืนยันออเดอร์ · {total} ฿</button>
+          <button id="confirm" className="primary" disabled={sending}>{sending ? "กำลังส่ง…" : `ยืนยันออเดอร์ · ${total} ฿`}</button>
+          {error && <p role="alert">{error}</p>}
         </form>
         <button className="link" onClick={() => setCartOpen(false)}>เลือกเมนูต่อ</button>
-      </Modal>
-
-      <Modal open={!!done} onClose={() => setDone(null)}>
-        <h2>✅ รับออเดอร์แล้ว</h2>
-        <p id="doneText">{done}</p>
-        <p><small>หน้านี้เป็นตัวอย่าง ออเดอร์ยังไม่ได้ส่งไปที่ร้าน</small></p>
-        <button className="primary" onClick={() => setDone(null)}>ตกลง</button>
       </Modal>
     </>
   );
