@@ -1,0 +1,14 @@
+{
+  "id": "owner",
+  "name": "ร้าน VAN COFFEE",
+  "short_name": "ร้าน VAN",
+  "start_url": "owner",
+  "scope": "owner",
+  "display": "standalone",
+  "background_color": "#faf6f1",
+  "theme_color": "#7b4a2d",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

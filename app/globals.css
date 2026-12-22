@@ -46,7 +46,7 @@
   form > label { display:block; margin-top:8px; }
   .navbar { position:sticky; top:0; z-index:1; background:var(--card); border-bottom:1px solid var(--line); }
   .navbar > div { max-width:720px; margin:0 auto; padding:10px 16px 0; }
-  .navbar .top { display:flex; align-items:center; gap:8px; padding:0; }
+  .navbar .top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:0; }
   .navbar strong { flex:1; font-size:1.1rem; }
   .chip { border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:999px; padding:6px 12px; font:inherit; font-size:.9rem; cursor:pointer; }
   .tabs { display:flex; margin-top:6px; }

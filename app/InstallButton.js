@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export default function InstallButton() {
+export default function InstallButton({ className = "install" }) {
   const [show, setShow] = useState(false);
   const [prompt, setPrompt] = useState(null);
   const [help, setHelp] = useState("");
@@ -40,7 +40,7 @@ export default function InstallButton() {
   if (!show) return null;
   return (
     <>
-      <button className="install" aria-label="เพิ่มลงหน้าจอหลัก" title="เพิ่มลงหน้าจอหลัก" onClick={install}>+</button>
+      <button className={className} aria-label="เพิ่มลงหน้าจอหลัก" title="เพิ่มลงหน้าจอหลัก" onClick={install}>+</button>
       {help && <p role="status">{help} (ถ้าเปิดจาก LINE หรือ Facebook ให้เปิดใน Safari หรือ Chrome ก่อน)</p>}
     </>
   );

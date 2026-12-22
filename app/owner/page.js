@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, unlockSound, beepAlert, badge } from "../../lib/db";
 import Settings from "./Settings";
+import InstallButton from "../InstallButton";
 
 // จำการเข้าสู่ระบบไว้ 5 วันนับจากวันที่ล็อกอิน
 const REMEMBER = 5 * 24 * 60 * 60 * 1000;
@@ -97,6 +98,7 @@ export default function Owner() {
               <strong>☕ VAN COFFEE LPAO</strong>
               <button className="chip" onClick={() => { unlockSound(); beepAlert(); setSound(true); }}>{sound ? "🔔 เสียงเปิดแล้ว" : "🔕 เปิดเสียง"}</button>
               <button className="chip" onClick={() => save(null)}>ออก</button>
+              <InstallButton className="chip" />
             </div>
             <div className="tabs">
               <button aria-current={!editing || undefined} onClick={() => setEditing(false)}>
@@ -108,7 +110,12 @@ export default function Owner() {
         </nav>
       )}
       <main>
-      {!session && <h1>ออเดอร์ของร้าน</h1>}
+      {!session && (
+        <header>
+          <h1>ออเดอร์ของร้าน</h1>
+          <InstallButton />
+        </header>
+      )}
       {error && <p role="alert">{error}</p>}
       {!session ? (
         <form onSubmit={login}>
